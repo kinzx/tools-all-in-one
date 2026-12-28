@@ -32,6 +32,7 @@
 
   --font-serif-family: var(--font-serif), 'Libre Baskerville', Georgia, 'Times New Roman', serif;
   --font-sans-family: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono-family: var(--font-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   --shadow-glass:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
@@ -200,6 +201,7 @@ body {
   border-radius: 12px;
   background: transparent;
   color: var(--ink);
+  text-decoration: none;
   font-family: var(--font-sans-family);
   font-size: 0.88rem;
   font-weight: 500;
@@ -488,9 +490,9 @@ body {
 
 .tool-strip {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 28px;
-  max-width: 1080px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
@@ -501,6 +503,7 @@ body {
   gap: 14px;
   background: none;
   border: none;
+  text-decoration: none;
   cursor: pointer;
   padding: 0;
 }
@@ -1379,7 +1382,7 @@ body {
     display: none;
   }
   .tool-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .tool-tile-box {
     width: 104px;

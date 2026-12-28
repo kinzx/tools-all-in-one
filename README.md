@@ -20,7 +20,12 @@ Kumpulan alat utilitas web praktis dalam satu antarmuka bergaya **Liquid Glass**
 - Model dan runtime WASM disimpan lokal di `public/models/` dan `public/ort/` sehingga aman dari masalah CORS/CDN.
 - Dilengkapi *drag & drop*, pengaturan **ketajaman potongan (threshold)**, preview *checkerboard* transparansi, indikator durasi inferensi, dan tombol **Unduh PNG Transparan**.
 
-### 3. Desain & Animasi
+### 3. Design Vault (`/design-vault`)
+- **AI-Ready Style Kits**: Tersedia 4 kit kurasi siap pakai (**CachyOS Dark Terminal**, **Liquid Glass Studio**, **Clean Editorial**, **Minimal SaaS Light**) lengkap dengan palet warna interaktif (klik untuk salin hex), tipografi, spacing/radius/shadow, panduan Do/Don't, dan *live mini UI preview*.
+- **Custom Kits & Asset Vault (Local-First)**: Buat, duplikasi, edit, atau hapus Style Kit kustom, simpan aset ringan (snippet SVG, CSS gradient, gambar ≤ 350 KB) di `localStorage`, serta ekspor/impor backup JSON.
+- **1-Click Export for Agent**: Salin atau unduh langsung `DESIGN.md`, `tokens.json`, `theme.css`, *Quick Agent Prompt*, atau paket `.zip` lengkap untuk langsung digunakan AI coding agent.
+
+### 4. Desain & Animasi
 - **Liquid Glass Monochrome Aesthetic**: palet putih/perak/hitam dengan aksen logo merah, tipografi editorial (`Libre Baskerville` + `Inter`), efek refraksi `backdrop-filter`, serta panel input kaca dan output *dashed*.
 - **GSAP + ScrollTrigger**:
   - Kartu fitur di hero **mengorbit secara acak** mengelilingi judul `ALL-IN-ONE`.
@@ -62,13 +67,18 @@ npm run start
 │   └── ort/                        # Runtime WASM onnxruntime-web lokal
 ├── src/
 │   ├── app/
+│   │   ├── design-vault/           # Halaman & styling Design Vault (/design-vault)
 │   │   ├── globals.css             # Styling Liquid Glass & responsif
-│   │   ├── layout.tsx              # Font Libre Baskerville + Inter & metadata
+│   │   ├── layout.tsx              # Font Libre Baskerville, Inter, JetBrains Mono & metadata
 │   │   └── page.tsx                # Halaman utama
 │   ├── components/
+│   │   ├── design-vault/           # Komponen Style Kits, Asset Vault & Agent Exporter
 │   │   ├── QrMaker.tsx             # Hero GSAP, navigasi, & QR Generator
 │   │   └── BgRemover.tsx           # Antarmuka Hapus Background (ONNX)
 │   └── lib/
+│       ├── designVaultData.ts      # Preset Style Kits & Vault Assets
+│       ├── designVaultExport.ts    # Generator DESIGN.md, tokens.json, theme.css & ZIP
+│       ├── designVaultTypes.ts     # Tipe TypeScript Design Vault
 │       └── removeBackground.ts     # Pipeline preprocessing & inferensi ONNX
 ├── next.config.ts
 ├── package.json

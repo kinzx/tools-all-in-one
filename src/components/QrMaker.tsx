@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import QRCode from 'qrcode';
@@ -580,6 +581,13 @@ export default function QrMaker() {
             >
               Hapus Background
             </button>
+            <Link
+              href="/design-vault"
+              className="drop-item"
+              onClick={() => setIsDropOpen(false)}
+            >
+              Design Vault (AI Hub) ↗
+            </Link>
           </div>
         )}
       </div>
@@ -805,6 +813,18 @@ export default function QrMaker() {
             </span>
             <span className="tool-tile-label">Kustom</span>
           </button>
+
+          <Link href="/design-vault" className="tool-tile-btn">
+            <span className="tool-tile-box">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <rect x="3" y="3" width="8" height="8" rx="2" />
+                <rect x="13" y="3" width="8" height="8" rx="2" />
+                <rect x="3" y="13" width="8" height="8" rx="2" />
+                <path d="M17 13v8M13 17h8" />
+              </svg>
+            </span>
+            <span className="tool-tile-label">Design Vault</span>
+          </Link>
         </div>
       </section>
 

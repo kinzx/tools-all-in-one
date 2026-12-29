@@ -1,32 +1,26 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono, Libre_Baskerville } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import DropleftMenu from '@/components/DropleftMenu';
 import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
-  display: 'swap',
-});
-
-const libreBaskerville = Libre_Baskerville({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-serif',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'ALL-IN-ONE — QR Maker, Background Remover & Design Vault',
+  title: 'Tools All-In-One — QR Code, Background Remover & Design Vault',
   description:
-    'Buat QR Code instan (Teks/URL, WiFi, Kontak vCard), hapus background gambar secara lokal dengan AI ONNX, dan kelola Design Vault AI-ready.',
+    'Buat QR Code vektor (teks, WiFi, vCard), hapus background gambar secara lokal dengan AI ONNX, dan kelola Design Vault.',
 };
 
 export default function RootLayout({
@@ -35,11 +29,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="id"
-      className={`${inter.variable} ${libreBaskerville.variable} ${jetbrainsMono.variable}`}
-    >
-      <body>{children}</body>
+    <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body>
+        {children}
+        <DropleftMenu />
+      </body>
     </html>
   );
 }

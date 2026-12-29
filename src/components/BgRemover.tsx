@@ -2,12 +2,14 @@
 
 import { useRef, useState } from 'react';
 import { removeBackgroundWithOnnx } from '@/lib/removeBackground';
+import type { Copy } from '@/lib/i18n';
 
 interface BgRemoverProps {
   showToast: (message: string, type?: 'success' | 'error') => void;
+  t: Copy['bg'];
 }
 
-export default function BgRemover({ showToast }: BgRemoverProps) {
+export default function BgRemover({ showToast, t }: BgRemoverProps) {
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string>('');
@@ -20,7 +22,7 @@ export default function BgRemover({ showToast }: BgRemoverProps) {
 
   const handleFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      showToast('Mohon pilih file gambar (PNG, JPG, WebP)', 'error');
+      showToast(t.invalidFile, 'error');
       return;
     }
 
@@ -50,25 +52,29 @@ export default function BgRemover({ showToast }: BgRemoverProps) {
 
   const handleRemoveBg = async () => {
     if (!originalUrl) {
-      showToast('Upload gambar terlebih dahulu', 'error');
+      showToast(t.missingImage, 'error');
       return;
     }
 
     setIsProcessing(true);
-    setStatusText('Menyiapkan model ONNX...');
+    setStatusText(t.loadingRuntime);
     try {
       const result = await removeBackgroundWithOnnx(originalUrl, {
         threshold,
-        onProgress: setStatusText,
+        onProgress: (status) => {
+          if (status.includes('runtime')) setStatusText(t.loadingRuntime);
+          else if (status.includes('model')) setStatusText(t.loadingModel);
+          else setStatusText(t.runningInference);
+        },
       });
       setResultUrl(result.dataUrl);
       setMetaText(
-        `${result.width}×${result.height}px • ${(result.durationMs / 1000).toFixed(2)} dtk (U²-Netp ONNX)`
+        `${result.width}×${result.height}px · ${(result.durationMs / 1000).toFixed(2)} ${t.secUnit} · ${t.metaSuffix}`
       );
-      showToast('Background berhasil dihapus!', 'success');
+      showToast(t.success, 'success');
     } catch (err) {
       console.error(err);
-      showToast('Gagal menghapus background. Cek console untuk detail.', 'error');
+      showToast(t.failed, 'error');
     } finally {
       setIsProcessing(false);
       setStatusText('');
@@ -81,7 +87,7 @@ export default function BgRemover({ showToast }: BgRemoverProps) {
     link.download = `${fileName || 'image'}-nobg.png`;
     link.href = resultUrl;
     link.click();
-    showToast('PNG transparan berhasil diunduh!', 'success');
+    showToast(t.downloaded, 'success');
   };
 
   const handleReset = () => {
@@ -93,33 +99,16 @@ export default function BgRemover({ showToast }: BgRemoverProps) {
   };
 
   return (
-    <div className="app-layout">
-      {/* Left Solid Panel: Input */}
-      <div className="panel-solid">
+    <div className="workbench-grid">
+      {/* Left Input Pane */}
+      <div className="pane pane-input">
         <div>
-          <div className="section-header">
-            <div className="section-icon" aria-hidden="true">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <circle cx="6" cy="6" r="3" />
-                <circle cx="6" cy="18" r="3" />
-                <line x1="20" y1="4" x2="8.12" y2="15.88" />
-                <line x1="14.47" y1="14.48" x2="20" y2="20" />
-                <line x1="8.12" y1="8.12" x2="12" y2="12" />
-              </svg>
-            </div>
+          <div className="pane-header">
             <div>
-              <h2 className="section-title">Hapus Background</h2>
-              <p className="section-desc">
-                Berjalan 100% lokal di browser dengan model ringan U²-Netp (ONNX, 4,4 MB)
-              </p>
+              <h2 className="pane-title">{t.title}</h2>
+              <p className="pane-desc">{t.desc}</p>
             </div>
+            <span className="pane-kicker">ONNX</span>
           </div>
 
           <input
@@ -132,7 +121,15 @@ export default function BgRemover({ showToast }: BgRemoverProps) {
 
           <div
             className={`dropzone ${isDragging ? 'dragging' : ''}`}
+            role="button"
+            tabIndex={0}
             onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -141,33 +138,32 @@ export default function BgRemover({ showToast }: BgRemoverProps) {
             onDrop={handleDrop}
           >
             {originalUrl ? (
-              <img src={originalUrl} alt="Preview gambar" className="dropzone-preview" />
+              <img src={originalUrl} alt={t.dropTitle} className="dropzone-preview" />
             ) : (
               <div className="dropzone-empty">
-                <div className="dropzone-icon" aria-hidden="true">
-                  <svg
-                    width="36"
-                    height="36"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="3" />
-                    <circle cx="8.5" cy="8.5" r="1.5" />
-                    <path d="M21 15l-5-5L5 21" />
-                  </svg>
-                </div>
-                <p className="dropzone-title">Klik atau seret gambar ke sini</p>
-                <p className="dropzone-subtitle">Mendukung PNG, JPG, WebP</p>
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+                <p className="dropzone-title">{t.dropTitle}</p>
+                <p className="dropzone-hint">{t.dropHint}</p>
               </div>
             )}
           </div>
 
-          <div className="customization-panel">
+          <div className="custom-section" style={{ marginTop: 20 }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label" htmlFor="bg-threshold">
-                Ketajaman Potongan (Threshold)
+                {t.thresholdLabel}
               </label>
               <div className="range-group">
                 <input
@@ -181,97 +177,91 @@ export default function BgRemover({ showToast }: BgRemoverProps) {
                   onChange={(e) => setThreshold(Number(e.target.value))}
                 />
                 <span className="range-value">
-                  {threshold === 0 ? 'Soft' : threshold.toFixed(2)}
+                  {threshold === 0 ? t.thresholdSoft : threshold.toFixed(2)}
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        <div>
+        <div className="submit-stack">
           <button
             type="button"
-            className="btn-generate"
+            className="btn-primary full"
             onClick={() => void handleRemoveBg()}
             disabled={isProcessing || !originalUrl}
           >
             {isProcessing ? (
               <>
-                <div className="loading-spinner" /> {statusText || 'Memproses...'}
+                <span className="spinner" aria-hidden="true" />
+                {statusText || t.processing}
               </>
             ) : (
-              'Hapus Background'
+              t.process
             )}
           </button>
 
           {originalUrl && (
             <button
               type="button"
-              className="btn-action"
+              className="btn-secondary full"
               onClick={handleReset}
               disabled={isProcessing}
-              style={{ marginTop: 10, width: '100%' }}
             >
-              Ganti Gambar
+              {t.changeImage}
             </button>
           )}
         </div>
       </div>
 
-      {/* Right Dashed Panel: Output */}
-      <div className="panel-dashed">
-        {!resultUrl ? (
-          <div className="output-placeholder">
-            <svg
-              width="56"
-              height="56"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="3" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <path d="M21 15l-5-5L5 21" />
-            </svg>
-            <p className="placeholder-text">Hasil PNG transparan</p>
-            <p className="placeholder-subtext">
-              {isProcessing
-                ? statusText || 'Sedang memproses dengan U²-Netp...'
-                : 'Upload gambar di panel kiri lalu klik "Hapus Background"'}
-            </p>
-          </div>
-        ) : (
-          <div className="output-result">
-            <div className="qr-wrapper">
-              <div className="bg-result-checker">
-                <img src={resultUrl} alt="Hasil hapus background" className="bg-result-img" />
-              </div>
+      {/* Right Output Pane */}
+      <div className="pane pane-output">
+        <div>
+          <div className="pane-header">
+            <div>
+              <h2 className="pane-title">{t.outputTitle}</h2>
             </div>
-            <div className="qr-meta">{metaText}</div>
-            <div className="action-buttons">
-              <button
-                type="button"
-                className="btn-action btn-action-primary"
-                onClick={handleDownload}
+            <span className="pane-kicker">PNG</span>
+          </div>
+
+          {!resultUrl ? (
+            <div className="output-empty">
+              <svg
+                width="40"
+                height="40"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                aria-hidden="true"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                Unduh PNG Transparan
-              </button>
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+              <p className="output-empty-title">{t.outputEmpty}</p>
+              <p className="output-empty-hint">
+                {isProcessing ? statusText || t.processing : t.outputEmptyHint}
+              </p>
             </div>
-          </div>
-        )}
+          ) : (
+            <>
+              <div className="checker-stage">
+                <img src={resultUrl} alt={t.outputTitle} className="checker-img" />
+              </div>
+              <p className="output-meta">{metaText}</p>
+              <div className="action-row single">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={handleDownload}
+                >
+                  {t.downloadPng}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
